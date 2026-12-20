@@ -1,0 +1,70 @@
+# Needs ANTHROPIC_API_KEY. Not run yet: see "Not run yet" in the README.
+# Prices are USD per million tokens from Anthropic's price list as of November 2026.
+# Output tokens include thinking tokens.
+name: claude-comparison
+system: "Answer briefly and follow the requested output format exactly."
+
+models:
+  - name: claude-opus-5-5
+    provider: anthropic
+    model: claude-opus-5-5
+    pricing: {input_per_mtok: 4.00, output_per_mtok: 20.00}
+    options: {effort: low}  # short factual answers; raise it for harder suites
+  - name: claude-sonnet-5-5
+    provider: anthropic
+    model: claude-sonnet-5-5
+    pricing: {input_per_mtok: 2.00, output_per_mtok: 10.00}
+    options: {effort: low}
+  - name: claude-haiku-5-5
+    provider: anthropic
+    model: claude-haiku-5-5
+    pricing: {input_per_mtok: 0.10, output_per_mtok: 0.50}
+    options: {effort: low}
+
+judge:
+  name: judge-claude-opus-5-5
+  provider: anthropic
+  model: claude-opus-5-5
+  pricing: {input_per_mtok: 4.00, output_per_mtok: 20.00}
+
+cases:
+  - id: capital-france
+    prompt: "What is the capital of France? Answer with the city name only."
+    expect: {type: exact, value: "Paris"}
+  - id: arithmetic-sum
+    prompt: "What is 17 + 26? Answer with the number only."
+    expect: {type: exact, value: "43"}
+  - id: arithmetic-product
+    prompt: "What is 12 * 12? Answer with the number only."
+    expect: {type: exact, value: "144"}
+  - id: chemical-symbol
+    prompt: "What is the chemical symbol for gold? Answer with the symbol only."
+    expect: {type: exact, value: "Au"}
+  - id: http-status
+    prompt: "Which HTTP status code means Not Found? Answer with the number only."
+    expect: {type: exact, value: "404"}
+  - id: largest-planet
+    prompt: "Which planet in the Solar System has the largest mass?"
+    expect: {type: contains, value: "jupiter", ignore_case: true}
+  - id: python-keyword
+    prompt: "Which Python keyword starts a function definition?"
+    expect: {type: contains, value: "def"}
+  - id: iso-date
+    prompt: "Write the date 3 March 2024 in ISO 8601 format. Answer with the date only."
+    expect: {type: regex, value: '^\s*2024-03-03\s*$'}
+  - id: json-object
+    prompt: 'Return a JSON object with the single key "ok" set to true. Output the JSON and nothing else.'
+    expect: {type: regex, value: '^\s*\{\s*"ok"\s*:\s*true\s*\}\s*$'}
+  - id: hex-colour
+    prompt: "Give the hex colour code for pure red in the form #RRGGBB. Answer with the code only."
+    expect: {type: regex, value: '^\s*#ff0000\s*$', ignore_case: true}
+  - id: idempotent
+    prompt: "In one sentence, what does it mean for an HTTP method to be idempotent?"
+    expect:
+      type: judge
+      rubric: "Passes if it says that making the same request several times leaves the server in the same state as making it once."
+  - id: binary-search
+    prompt: "In one sentence, why does binary search need sorted input?"
+    expect:
+      type: judge
+      rubric: "Passes if it says that the algorithm rules out half of the remaining items at each step and that this relies on the ordering."

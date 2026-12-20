@@ -1,0 +1,99 @@
+# Every "model" here is the mock provider answering from the rules below, so the
+# replies, token counts and prices are synthetic and say nothing about a real model.
+name: mock-demo
+system: "Answer briefly and follow the requested output format exactly."
+
+models:
+  - name: mock-strong
+    provider: mock
+    model: mock-strong
+    pricing: {input_per_mtok: 3.00, output_per_mtok: 15.00}
+    options:
+      default_reply: "I do not know."
+      rules:
+        - {contains: "capital of France", reply: "Paris."}  # trailing dot fails the exact check
+        - {contains: "17 + 26", reply: "43"}
+        - {contains: "12 * 12", reply: "144"}
+        - {contains: "symbol for gold", reply: "Au"}
+        - {contains: "Not Found", reply: "404"}
+        - {contains: "largest mass", reply: "Jupiter has the largest mass."}
+        - {contains: "Python keyword", reply: "The keyword is def."}
+        - {contains: "ISO 8601", reply: "2024-03-03"}
+        - {contains: "JSON object", reply: "```json\n{\"ok\": true}\n```"}  # code fence fails the regex
+        - {contains: "pure red", reply: "#FF0000"}
+        - {contains: "idempotent", reply: "Sending the request many times changes the server exactly as much as sending it once."}
+        - {contains: "binary search", reply: "Each comparison discards the half that cannot hold the target, which only works if the items are ordered."}
+
+  - name: mock-weak
+    provider: mock
+    model: mock-weak
+    pricing: {input_per_mtok: 0.25, output_per_mtok: 1.25}
+    options:
+      default_reply: "I do not know."
+      rules:
+        - {contains: "capital of France", reply: "Paris"}
+        - {contains: "17 + 26", reply: "43"}
+        - {contains: "12 * 12", reply: "124"}
+        - {contains: "symbol for gold", reply: "Ag"}
+        - {contains: "Not Found", reply: "404"}
+        - {contains: "largest mass", reply: "Saturn"}
+        - {contains: "Python keyword", reply: "def"}
+        - {contains: "ISO 8601", reply: "03/03/2024"}
+        - {contains: "JSON object", reply: "Sure! {\"ok\": true}"}
+        - {contains: "pure red", reply: "#ff0000"}
+        - {contains: "idempotent", reply: "An idempotent method is one whose response can be cached."}
+        - {contains: "binary search", reply: "Each comparison discards the half that cannot hold the target, which only works if the items are ordered."}
+
+# The mock judge looks for a phrase from a good answer inside the judge prompt.
+judge:
+  name: mock-judge
+  provider: mock
+  model: mock-judge
+  pricing: {input_per_mtok: 1.00, output_per_mtok: 5.00}
+  options:
+    default_reply: "FAIL The answer does not meet the rubric."
+    rules:
+      - {contains: "exactly as much as sending it once", reply: "PASS The answer states that repeats leave the same state."}
+      - {contains: "discards the half", reply: "PASS The answer ties halving to the ordering."}
+
+cases:
+  - id: capital-france
+    prompt: "What is the capital of France? Answer with the city name only."
+    expect: {type: exact, value: "Paris"}
+  - id: arithmetic-sum
+    prompt: "What is 17 + 26? Answer with the number only."
+    expect: {type: exact, value: "43"}
+  - id: arithmetic-product
+    prompt: "What is 12 * 12? Answer with the number only."
+    expect: {type: exact, value: "144"}
+  - id: chemical-symbol
+    prompt: "What is the chemical symbol for gold? Answer with the symbol only."
+    expect: {type: exact, value: "Au"}
+  - id: http-status
+    prompt: "Which HTTP status code means Not Found? Answer with the number only."
+    expect: {type: exact, value: "404"}
+  - id: largest-planet
+    prompt: "Which planet in the Solar System has the largest mass?"
+    expect: {type: contains, value: "jupiter", ignore_case: true}
+  - id: python-keyword
+    prompt: "Which Python keyword starts a function definition?"
+    expect: {type: contains, value: "def"}
+  - id: iso-date
+    prompt: "Write the date 3 March 2024 in ISO 8601 format. Answer with the date only."
+    expect: {type: regex, value: '^\s*2024-03-03\s*$'}
+  - id: json-object
+    prompt: 'Return a JSON object with the single key "ok" set to true. Output the JSON and nothing else.'
+    expect: {type: regex, value: '^\s*\{\s*"ok"\s*:\s*true\s*\}\s*$'}
+  - id: hex-colour
+    prompt: "Give the hex colour code for pure red in the form #RRGGBB. Answer with the code only."
+    expect: {type: regex, value: '^\s*#ff0000\s*$', ignore_case: true}
+  - id: idempotent
+    prompt: "In one sentence, what does it mean for an HTTP method to be idempotent?"
+    expect:
+      type: judge
+      rubric: "Passes if it says that making the same request several times leaves the server in the same state as making it once."
+  - id: binary-search
+    prompt: "In one sentence, why does binary search need sorted input?"
+    expect:
+      type: judge
+      rubric: "Passes if it says that the algorithm rules out half of the remaining items at each step and that this relies on the ordering."

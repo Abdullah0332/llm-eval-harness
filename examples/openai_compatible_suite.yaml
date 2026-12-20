@@ -1,0 +1,26 @@
+# Template, not run yet: see "Not run yet" in the README.
+# Replace `model` with an id your server offers. For the OpenAI API, drop `base_url`
+# and `api_key_env` and export OPENAI_API_KEY.
+name: openai-compatible-template
+system: "Answer briefly and follow the requested output format exactly."
+
+models:
+  - name: local-model
+    provider: openai_compatible
+    model: your-model-id
+    # No pricing given, so the report shows the cost as n/a.
+    options:
+      base_url: http://localhost:11434/v1
+      api_key_env: null
+      max_tokens: 256
+
+cases:
+  - id: capital-france
+    prompt: "What is the capital of France? Answer with the city name only."
+    expect: {type: exact, value: "Paris"}
+  - id: arithmetic-sum
+    prompt: "What is 17 + 26? Answer with the number only."
+    expect: {type: exact, value: "43"}
+  - id: iso-date
+    prompt: "Write the date 3 March 2024 in ISO 8601 format. Answer with the date only."
+    expect: {type: regex, value: '^\s*2024-03-03\s*$'}

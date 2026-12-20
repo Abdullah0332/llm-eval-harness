@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Eval report: mock-demo</title>
+<style>
+body { font: 15px/1.5 system-ui, sans-serif; color: #1b1f24;
+       margin: 2rem auto; max-width: 70rem; padding: 0 1rem; }
+table { border-collapse: collapse; margin: 1rem 0; }
+th, td { border: 1px solid #d0d7de; padding: 0.35rem 0.6rem; text-align: left; }
+th { background: #f6f8fa; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.pass { background: #dafbe1; }
+td.fail { background: #ffebe9; font-weight: 600; }
+td.error { background: #fff8c5; font-weight: 600; }
+code { background: #f6f8fa; padding: 0.1rem 0.3rem; border-radius: 3px; white-space: pre-wrap; }
+.note { color: #57606a; }
+</style></head><body>
+<h1>Eval report: mock-demo</h1>
+<p class="note">Run started 2026-12-20T09:57:00+00:00 (UTC).</p>
+<h2>Summary</h2>
+<table><thead><tr><th>Model</th><th>Passed</th><th>Accuracy</th><th>95% CI</th><th>Errors</th><th>p50 latency</th><th>p95 latency</th><th>Input tokens</th><th>Output tokens</th><th>Cost (USD)</th></tr></thead><tbody><tr><td>mock-strong</td><td class="num">10/12</td><td class="num">83.3%</td><td class="num">55.2% to 95.3%</td><td class="num">0</td><td class="num">0.00 ms</td><td class="num">0.01 ms</td><td class="num">255</td><td class="num">53</td><td class="num">$0.001560</td></tr><tr><td>mock-weak</td><td class="num">6/12</td><td class="num">50.0%</td><td class="num">25.4% to 74.6%</td><td class="num">0</td><td class="num">0.00 ms</td><td class="num">0.00 ms</td><td class="num">255</td><td class="num">40</td><td class="num">$0.000114</td></tr></tbody></table>
+<p class="note">Accuracy is passed cases over all cases; an errored call counts as not passed. The interval is a Wilson score interval. Latency is wall-clock time per call.</p>
+<p class="note">Judge model: mock-judge, 4 calls, cost $0.000539 (not included in the table above).</p>
+<h2>Results by case</h2>
+<table><thead><tr><th>Case</th><th>mock-strong</th><th>mock-weak</th></tr></thead><tbody><tr><td>capital-france</td><td class="fail">FAIL</td><td class="pass">pass</td></tr><tr><td>arithmetic-sum</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>arithmetic-product</td><td class="pass">pass</td><td class="fail">FAIL</td></tr><tr><td>chemical-symbol</td><td class="pass">pass</td><td class="fail">FAIL</td></tr><tr><td>http-status</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>largest-planet</td><td class="pass">pass</td><td class="fail">FAIL</td></tr><tr><td>python-keyword</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>iso-date</td><td class="pass">pass</td><td class="fail">FAIL</td></tr><tr><td>json-object</td><td class="fail">FAIL</td><td class="fail">FAIL</td></tr><tr><td>hex-colour</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>idempotent</td><td class="pass">pass</td><td class="fail">FAIL</td></tr><tr><td>binary-search</td><td class="pass">pass</td><td class="pass">pass</td></tr></tbody></table>
+<h2>Failures and errors</h2>
+<h3>mock-strong / capital-france (FAIL)</h3><ul><li>Expected: <code>exact: Paris</code></li><li>Got: <code>&#x27;Paris.&#x27;</code></li></ul>
+<h3>mock-strong / json-object (FAIL)</h3><ul><li>Expected: <code>regex: ^\s*\{\s*&quot;ok&quot;\s*:\s*true\s*\}\s*$</code></li><li>Got: <code>&#x27;```json\n{&quot;ok&quot;: true}\n```&#x27;</code></li></ul>
+<h3>mock-weak / arithmetic-product (FAIL)</h3><ul><li>Expected: <code>exact: 144</code></li><li>Got: <code>&#x27;124&#x27;</code></li></ul>
+<h3>mock-weak / chemical-symbol (FAIL)</h3><ul><li>Expected: <code>exact: Au</code></li><li>Got: <code>&#x27;Ag&#x27;</code></li></ul>
+<h3>mock-weak / largest-planet (FAIL)</h3><ul><li>Expected: <code>contains: jupiter (ignore case)</code></li><li>Got: <code>&#x27;Saturn&#x27;</code></li></ul>
+<h3>mock-weak / iso-date (FAIL)</h3><ul><li>Expected: <code>regex: ^\s*2024-03-03\s*$</code></li><li>Got: <code>&#x27;03/03/2024&#x27;</code></li></ul>
+<h3>mock-weak / json-object (FAIL)</h3><ul><li>Expected: <code>regex: ^\s*\{\s*&quot;ok&quot;\s*:\s*true\s*\}\s*$</code></li><li>Got: <code>&#x27;Sure! {&quot;ok&quot;: true}&#x27;</code></li></ul>
+<h3>mock-weak / idempotent (FAIL)</h3><ul><li>Expected: <code>judge rubric: Passes if it says that making the same request several times leaves the server in the same state as making it once.</code></li><li>Got: <code>&#x27;An idempotent method is one whose response can be cached.&#x27;</code></li><li>Detail: judge: FAIL The answer does not meet the rubric.</li></ul>
+</body></html>
