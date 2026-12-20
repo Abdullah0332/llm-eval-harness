@@ -92,7 +92,7 @@ Prices are typed into the suite file by hand. The ones in `examples/claude_suite
 
 ## How to run
 
-Needs Python 3.10 or newer.
+Needs Python 3.11 or newer.
 
 ```bash
 python3 -m venv .venv
@@ -132,7 +132,7 @@ ruff check .
 - The runner is tested with a scripted provider and a fake clock, so latency and cost assertions are exact.
 - One end-to-end test runs `examples/mock_suite.yaml` twice and checks that both runs give identical results.
 
-`.github/workflows/tests.yml` runs lint, the tests and the mock suite on Python 3.10 and 3.13. Both jobs passed on 20 December 2026.
+`.github/workflows/tests.yml` runs lint, the tests and the mock suite on Python 3.11 and 3.15. Both jobs passed on 20 December 2026.
 
 ## Results
 
@@ -164,7 +164,7 @@ The full sample report, with the per-case table and the failure list, is in `exa
 | `examples/claude_suite.yaml` against the Anthropic API (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) | `ANTHROPIC_API_KEY` and a small spend: 36 model calls plus 6 judge calls. The adapter has only been tested against a stand-in client, never the live API. |
 | `examples/openai_compatible_suite.yaml` | An OpenAI key, or a local server that speaks the same API, and a real model id in the file. The adapter has only been tested against an in-process fake server. |
 | The judge check with a real model | A key for the judge model. With the mock, the judge is a substring match, so nothing is known yet about how well the rubric prompt works. |
-| Python 3.10 to 3.12 | The tests have only been run on 3.13.9. |
+| Python 3.12 to 3.14 | The tests have only been run on 3.11 and 3.15 (GitHub Actions) and 3.13.9 (locally). |
 
 There are no real-model numbers anywhere in this repository until the first two rows are done.
 
