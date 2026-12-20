@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .config import ModelSpec, Pricing, Suite
 from .providers.base import Completion, Provider, ProviderError
@@ -87,7 +87,7 @@ def run_suite(
     """Run the suite one call at a time, so harness concurrency does not distort latency."""
     run = RunResult(
         suite=suite.name,
-        started_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        started_at=datetime.now(UTC).isoformat(timespec="seconds"),
         judge_model=suite.judge.name if suite.judge else None,
     )
     judge_cost = 0.0
